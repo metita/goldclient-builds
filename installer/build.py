@@ -31,9 +31,11 @@ RUN_PARAMS = '-game cstrike -steam -noforcemparms -forceupdate -beta'
 DROP_ROOT = ['!INSTALAR.bat', '!LEEME.txt', 'debug.log', 'discord-rpc.dll', 'steam_appid.txt']
 DROP_ROOT_GLOB = re.compile(r'^(unins\d+\.(exe|dat)|.*\.apptmp|.*\.log|.*\.lnk|.*\.mdmp)$', re.I)
 # Carpetas completas que se regeneran solas o son de usuario.
+# platform/shaders/gl/*.vcs NO: el render OpenGL 3.1 los exige y el actualizador no los baja.
+# Solo la cache compilada se regenera sola.
 DROP_DIRS = ['htmlcache', 'logs', 'renderer_cache', 'cstrike_downloads',
              'localization/valve_spanish', 'localization/cstrike_spanish',
-             'platform/shaders']
+             'platform/shaders/gl/cache']
 # Estado de usuario dentro del cliente.
 DROP_FILES = [
     'cstrike/config.cfg', 'cstrike/userconfig.cfg', 'cstrike/custom.hpk', 'cstrike/voice_ban.dt',
@@ -94,6 +96,9 @@ def check(dst):
         fail('hl.exe esta parcheado: usa el original')
     if not os.path.isdir(os.path.join(dst, 'platform', '.appcache')):
         fail('falta platform/.appcache (estado del actualizador)')
+    gl = os.path.join(dst, 'platform', 'shaders', 'gl')
+    if not os.path.isdir(gl) or not any(f.endswith('.vcs') for f in os.listdir(gl)):
+        fail('faltan platform/shaders/gl/*.vcs (render OpenGL 3.1)')
     return m.group(0).decode()
 
 
