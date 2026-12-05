@@ -35,7 +35,9 @@ DROP_ROOT_GLOB = re.compile(r'^(unins\d+\.(exe|dat)|.*\.apptmp|.*\.log|.*\.lnk|.
 # Solo la cache compilada se regenera sola.
 DROP_DIRS = ['htmlcache', 'logs', 'renderer_cache', 'cstrike_downloads',
              'localization/valve_spanish', 'localization/cstrike_spanish',
-             'platform/shaders/gl/cache']
+             'platform/shaders/gl/cache',
+             # Telemetria por maquina (id de instalacion, adaptador): cada PC genera la suya.
+             'platform/.appcache/telemetry']
 # Estado de usuario dentro del cliente.
 DROP_FILES = [
     'cstrike/config.cfg', 'cstrike/userconfig.cfg', 'cstrike/custom.hpk', 'cstrike/voice_ban.dt',
