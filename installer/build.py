@@ -83,6 +83,10 @@ def stage(src, dst):
     # Favoritos: los servidores de ZGaming.
     shutil.copyfile(os.path.join(HERE, 'serverbrowser_history.vdf'),
                     os.path.join(extra, 'serverbrowser_history.vdf'))
+    # fixgold.bat: respaldo manual del fix de Smart App Control (error 0xc0e90002).
+    # El instalador ya lo aplica solo; queda en {app} por si hace falta correrlo a mano.
+    shutil.copyfile(os.path.join(HERE, 'fixgold.bat'),
+                    os.path.join(dst, 'fixgold.bat'))
 
 
 def check(dst):

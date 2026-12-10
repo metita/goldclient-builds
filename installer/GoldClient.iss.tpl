@@ -41,6 +41,9 @@ pt.PlayNow=Jogar agora
 es.InstallingVC=Instalando Visual C++ 2015-2022 (x86)...
 en.InstallingVC=Installing Visual C++ 2015-2022 (x86)...
 pt.InstallingVC=Instalando Visual C++ 2015-2022 (x86)...
+es.SACFix=Windows tiene activado el Control inteligente de aplicaciones y bloqueara el juego (error 0xc0e90002). Para desactivarlo se pedira permiso de administrador y despues habra que reiniciar la PC.
+en.SACFix=Windows has Smart App Control enabled and will block the game (error 0xc0e90002). Administrator permission will be requested to turn it off, and a reboot will be required afterward.
+pt.SACFix=O Windows esta com o Controle Inteligente de Aplicativos ativado e vai bloquear o jogo (erro 0xc0e90002). Sera solicitada permissao de administrador para desativa-lo e depois sera necessario reiniciar o PC.
 
 [Files]
 Source: "@SRC@\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -88,4 +91,40 @@ begin
     Result := Installed <> 1;
   if Result and FileExists(ExpandConstant('{syswow64}\vcruntime140.dll')) and FileExists(ExpandConstant('{syswow64}\msvcp140.dll')) then
     Result := False;
+end;
+
+var
+  SACFixApplied: Boolean;
+
+{ Estado de Smart App Control: 0 = apagado, 1 = enforcement (bloquea), 2 = evaluacion. }
+function SmartAppControlOn: Boolean;
+var State: Cardinal;
+begin
+  Result := False;
+  if RegQueryDWordValue(HKLM64, 'SYSTEM\CurrentControlSet\Control\CI\Policy', 'VerifiedAndReputablePolicyState', State) then
+    Result := State <> 0;
+end;
+
+{ Al terminar de copiar, si SAC esta activo lo desactiva (igual que fixgold.bat),
+  elevando solo esa escritura con reg.exe (firmado por Microsoft). }
+procedure CurStepChanged(CurStep: TSetupStep);
+var ResultCode: Integer;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    if SmartAppControlOn then
+    begin
+      MsgBox(ExpandConstant('{cm:SACFix}'), mbInformation, MB_OK);
+      if ShellExec('runas', 'reg.exe',
+           'add "HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy" /v VerifiedAndReputablePolicyState /t REG_DWORD /d 0 /f',
+           '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0) then
+        SACFixApplied := True;
+    end;
+  end;
+end;
+
+{ Si se desactivo SAC, Inno ofrece reiniciar al final (el cambio pide reinicio). }
+function NeedRestart: Boolean;
+begin
+  Result := SACFixApplied;
 end;
